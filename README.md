@@ -1,6 +1,6 @@
 # FramePilot AI — MVP 0.1
 
-Editor de documentários assistido por IA (desktop, Windows 10, PySide6). Esta versão entrega a
+Editor de vídeo com IA + CapCut (desktop, Windows 10, PySide6). Esta versão entrega a
 **interface funcional**, o gerenciamento de projetos, a biblioteca de mídias, o editor de instruções
 com parser básico e a timeline multipista. **Ainda não há IA**: a análise de instruções é feita por
 regras (ver "O que é real e o que não é").
