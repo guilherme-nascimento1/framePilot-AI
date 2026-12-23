@@ -5,6 +5,22 @@ Editor de vídeo com IA + CapCut (desktop, Windows 10, PySide6). Esta versão en
 com parser básico e a timeline multipista. **Ainda não há IA**: a análise de instruções é feita por
 regras (ver "O que é real e o que não é").
 
+## Qual fluxo usar
+
+**Se você vai fazer vídeos (longos, com narração e muitas cenas)**
+1. Importe a narração, imagens, vídeos e músicas na **Biblioteca**.
+2. No **AI Editor**, escreva uma instrução por cena (frase narrada → arquivo visual, texto, efeito, transição).
+3. Marque *Alinhar com Whisper*: cada cena entra no instante real da fala.
+4. Ajuste na **Timeline** multipista e confira no preview.
+
+**Se você vai fazer reels, cortes e vídeos curtos**
+1. Em **Configurações**, escolha a resolução **1080×1920 (vertical)** e o FPS.
+2. Use o mesmo fluxo, com uma narração curta e poucas cenas (instruções mais enxutas, cenas de 1–3 s).
+3. Refine na **Timeline**: dividir, redimensionar e o encaixe magnético servem para ritmo de corte.
+
+> Hoje os dois usam o mesmo motor: o que muda é a resolução e a quantidade de cenas. A exportação para o
+> CapCut ainda é só um gancho em `integrations/` (veja a tabela abaixo).
+
 ## Como executar
 
 1. `install.bat` (uma vez): cria `.venv` e instala PySide6, Pillow e pytest.
