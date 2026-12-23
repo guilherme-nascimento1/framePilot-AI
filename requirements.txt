@@ -1,0 +1,11 @@
+PySide6>=6.7
+Pillow>=10.0
+pytest>=8.0
+# Alinhamento com Whisper (transcricao local)
+faster-whisper>=1.2,<2
+av<19                      # faster-whisper 1.2 quebra com PyAV 19
+rapidfuzz>=3.0
+num2words>=0.5
+nvidia-cublas-cu12         # GPU NVIDIA (CUDA); ignorado em CPU
+nvidia-cudnn-cu12
+nvidia-cuda-nvrtc-cu12
