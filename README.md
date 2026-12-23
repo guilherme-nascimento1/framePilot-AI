@@ -1,102 +1,126 @@
 # FramePilot AI — MVP 0.1
 
-Editor de vídeo com IA + CapCut (desktop, Windows 10, PySide6). Esta versão entrega a
-**interface funcional**, o gerenciamento de projetos, a biblioteca de mídias, o editor de instruções
-com parser básico e a timeline multipista. **Ainda não há IA**: a análise de instruções é feita por
-regras (ver "O que é real e o que não é").
+Editor de vídeo com IA + CapCut. **Não tem tela**: você conversa com o **Claude** em português, e ele usa as
+ferramentas desta pasta para ler o seu roteiro, ouvir a narração e montar a linha do tempo do vídeo.
 
-## Qual fluxo usar
+Serve para dois tipos de trabalho:
 
-**Se você vai fazer vídeos (longos, com narração e muitas cenas)**
-1. Importe a narração, imagens, vídeos e músicas na **Biblioteca**.
-2. No **AI Editor**, escreva uma instrução por cena (frase narrada → arquivo visual, texto, efeito, transição).
-3. Marque *Alinhar com Whisper*: cada cena entra no instante real da fala.
-4. Ajuste na **Timeline** multipista e confira no preview.
+- **Vídeos** (longos, com narração e muitas cenas): o Claude lê as instruções de cada cena, encontra o
+  instante exato de cada frase na narração (Whisper) e monta a timeline.
+- **Reels, cortes e vídeos curtos**: o mesmo caminho, com narração curta, poucas cenas e formato vertical
+  (1080×1920).
 
-**Se você vai fazer reels, cortes e vídeos curtos**
-1. Em **Configurações**, escolha a resolução **1080×1920 (vertical)** e o FPS.
-2. Use o mesmo fluxo, com uma narração curta e poucas cenas (instruções mais enxutas, cenas de 1–3 s).
-3. Refine na **Timeline**: dividir, redimensionar e o encaixe magnético servem para ritmo de corte.
+---
 
-> Hoje os dois usam o mesmo motor: o que muda é a resolução e a quantidade de cenas. A exportação para o
-> CapCut ainda é só um gancho em `integrations/` (veja a tabela abaixo).
+## O que você precisa ter
 
-## Como executar
+| Item | Para quê | Custo |
+|---|---|---|
+| Computador com **Windows 10 ou 11** | rodar tudo | — |
+| Conta no **Claude** com plano pago (Pro ou Max) | é com ele que você conversa | pago |
+| **Claude Code** | o Claude conseguir mexer nesta pasta | grátis (usa sua conta) |
+| **Python 3.12** | as ferramentas são feitas nele | grátis |
+| **FFmpeg** | ler duração e formato de vídeos e áudios | grátis |
+| **CapCut** (versão para computador) | abrir e finalizar o vídeo | grátis |
+| Placa de vídeo NVIDIA (opcional) | deixa a transcrição bem mais rápida | — |
 
-1. `install.bat` (uma vez): cria `.venv` e instala PySide6, Pillow e pytest.
-2. `run.bat`: abre o aplicativo.
-3. FFmpeg (recomendado): `winget install Gyan.FFmpeg`. Sem ele o app abre, mas não lê duração/resolução de
-   vídeo e áudio nem gera miniaturas/quadros de vídeo. O app procura o `ffmpeg.exe` na configuração, no PATH
-   e no pacote do WinGet. Há um aviso na barra superior e na Biblioteca quando ele não é encontrado.
+## Instalação, passo a passo
 
-Testes: `.venv\Scripts\python -m pytest` (103 testes: interface offscreen, mídias reais geradas pelo FFmpeg e Whisper real sobre narração sintetizada com a voz pt-BR do Windows; os testes de Whisper são pulados se faltar modelo/voz).
+**1. Baixar este projeto.** Nesta página do GitHub, clique no botão verde **Code → Download ZIP**.
+Extraia o ZIP em uma pasta fácil, por exemplo `C:\FramePilot`.
 
-## Fluxo de uso
+**2. Instalar o Python.** Entre em python.org/downloads, baixe o **Python 3.12** e execute o instalador.
+⚠️ Na primeira tela, marque a caixinha **"Add python.exe to PATH"** antes de clicar em *Install Now*.
 
-1. **Dashboard → Novo projeto**.
-2. **Biblioteca → Importar arquivos/pasta**: só referências aos caminhos originais (nada é copiado, movido ou apagado).
-3. **AI Editor**: escreva/importe as instruções → *Analisar instruções* → *Gerar timeline* (com "Alinhar com Whisper" marcado). Cenas de baixa confiança ganham um ponto amarelo/vermelho na timeline e o Inspetor mostra o trecho ouvido.
-4. **Timeline**: ajuste os clipes; o preview mostra o quadro no playhead.
-5. `Ctrl+S` salva. Há salvamento automático (padrão: 60 s) e backup em `backups/` antes de ações importantes
-   (renomear, substituir a timeline).
+**3. Instalar o CapCut.** Baixe a versão para computador em capcut.com e instale normalmente. Abra uma vez
+e entre na sua conta.
 
-Cada projeto fica em `<pasta de projetos>\<nome>\project.json` (padrão: `Documentos\FramePilot AI\Projetos`).
-Configurações e lista de recentes ficam em SQLite (`%APPDATA%\FramePilotAI\framepilot.db`).
-
-## Formato de instruções reconhecido
+**4. Instalar o Claude Code.** Abra o menu Iniciar, procure **PowerShell**, abra e cole:
 
 ```
-Áudio 1 · N01_introducao.mp3
-Música: musica_misterio bem baixinha desde o primeiro segundo.
+irm https://claude.ai/install.ps1 | iex
+```
 
-1. "Brasil. Domingo, trinta e um de maio..." → mapa_rio_galeao.mp4.
-   Texto: BRASIL · 31/05/2009.
-   Efeito: som_maquina_escrever.
-2. "Esse é um Airbus A trezentos e trinta..." → foto_aviao_real.jpg.
+Feche e abra o PowerShell de novo. Se algo der errado, siga o guia oficial em
+docs.claude.com (procure por "Claude Code").
+
+**5. Instalar o FramePilot.** Dentro da pasta extraída, dê dois cliques em **`install.bat`**. Ele cria o
+ambiente, instala o que falta e, se não houver FFmpeg, instala também. Espere aparecer
+"Instalação concluída". Na primeira vez pode demorar alguns minutos.
+
+**6. Abrir o Claude na pasta.** Abra a pasta no Explorador de Arquivos, clique na barra de endereço, digite
+`powershell` e tecle Enter. Na janela que abrir, digite:
+
+```
+claude
+```
+
+Faça o login com a sua conta Claude quando ele pedir. Pronto: agora é só conversar.
+
+## Como usar (exemplos do que pedir)
+
+Fale normalmente, como com uma pessoa. Alguns exemplos:
+
+- *"Crie um projeto chamado Meu Vídeo e importe todas as mídias da pasta D:\Videos\MeuVideo."*
+- *"Leia este roteiro, ouça a narração narracao_01.mp3 e monte a timeline com os tempos reais."*
+- *"Quais cenas ficaram com baixa confiança? Mostre o trecho que o Whisper ouviu."*
+- *"Faça um projeto vertical 1080×1920 com 6 cenas de 2 segundos."*
+
+## Como escrever as instruções de cada cena
+
+Uma cena por número: a frase que será falada, uma seta e o arquivo que aparece. O resto é opcional.
+
+```
+Áudio 1 · narracao_01.mp3
+Música: trilha_ambiente bem baixinha desde o primeiro segundo.
+
+1. "Primeira frase da narração..." → imagem_abertura.jpg.
+   Texto: TÍTULO DA CENA.
    Efeito: zoom lento.
+2. "Segunda frase da narração..." → video_cena_02.mp4.
    Transição: fade preto.
 ```
 
-Reconhece: arquivo de áudio, frase narrada, arquivo visual, texto de tela, música (volume e remoção), efeito
+Entende: arquivo de áudio, frase narrada, arquivo visual, texto na tela, música (volume e remoção), efeito
 sonoro, movimento (`zoom lento`, `zoom out`, `pan`, `parado`) e transição (`fade preto`, `dissolve`, `corte`).
-`Efeito:` com um movimento ou transição conhecidos é tratado como tal; o resto é efeito sonoro. Referências a
-arquivos podem omitir a extensão. Arquivos não encontrados na biblioteca geram **aviso**, e o clipe é criado
-como **pendente** (tracejado) em vez de ser escondido.
+Você pode omitir a extensão dos arquivos. Se um arquivo não for encontrado, a cena é criada como
+**pendente** e o Claude avisa.
 
-## O que é real e o que não é
+## O que já funciona e o que ainda não
 
 | Recurso | Estado |
 |---|---|
-| Projetos (criar/abrir/salvar/salvar como/renomear/recentes/backup/autosave) | Implementado e testado |
-| Biblioteca (importação recursiva por referência, categorias, busca, miniaturas, metadados, ausentes/relink) | Implementado e testado (metadados de vídeo/áudio exigem FFmpeg) |
-| Parser de instruções | Por regras. **Não é IA** |
-| Alinhamento com Whisper | Implementado e testado com GPU (faster-whisper local): cada cena entra no instante real da fala; confiança por cena (ok / amarela / vermelha / estimada); cache por hash do áudio |
-| Geração da timeline | Com "Alinhar com Whisper": tempos reais. Sem ele (ou sem áudio real no disco): **ESTIMADOS por contagem de palavras**, marcados "est." |
-| Timeline (mover, redimensionar, sobrepor, dividir, remover, zoom, playhead, encaixe magnético) | Implementado e testado |
-| Preview | Compõe imagem/quadro de vídeo (FFmpeg)/texto/zoom/fade no playhead. **Sem áudio e sem renderização final** |
-| LLM, CapCut, DaVinci, Premiere | Apenas interfaces/ganchos em `integrations/`; mostram "não implementado" em Configurações |
-| Tema claro, outros idiomas | Não implementados (opções desabilitadas) |
+| Criar, abrir, salvar e fazer backup de projetos | Funciona |
+| Biblioteca de mídias (importa por referência: nada é copiado, movido ou apagado) | Funciona (FFmpeg necessário para duração e formato) |
+| Ler as instruções de cena | Funciona, por regras (não é IA) |
+| Alinhar a narração com o roteiro (Whisper, local) | Funciona; cada cena entra no instante real da fala, com nota de confiança |
+| Montar a timeline | Funciona. Sem a narração, os tempos são **estimados** pela contagem de palavras |
+| **Exportar para o CapCut** | **Ainda não.** Só existe o ponto de ligação em `integrations/capcut.py` |
+| DaVinci Resolve, Premiere | Planejado, não implementado |
+| Tela / interface gráfica | Não há: o uso é pelo Claude |
 
+Ou seja: nesta versão o resultado é a **timeline calculada** (cenas, tempos, textos, efeitos). Passar isso
+para o CapCut é o próximo passo do projeto.
 
-## Estrutura
+## Dúvidas comuns
+
+- **"python não é reconhecido"**: o Python foi instalado sem a caixinha *Add to PATH*. Desinstale e instale de novo marcando-a.
+- **O Whisper baixa um arquivo grande na primeira vez**: é normal (são os modelos de transcrição). Depois fica guardado.
+- **Sem placa NVIDIA**: funciona, só é mais lento.
+
+---
+
+## Para quem é técnico
 
 ```
-app/            janela principal, sidebar, tema, ícones, contexto (estado compartilhado)
-ui/             páginas (dashboard, projects, media_library, prompt_editor, timeline_editor,
-                preview_player, settings) e components/
 core/           regras sem interface: project_manager, asset_manager, media_analyzer,
-                prompt_parser, timeline_engine, autosave
-models/         dataclasses puras: project, media, clip, track, timeline
-integrations/   ffmpeg (real); capcut, whisper, llm (pontos de extensão)
-database/       SQLite (configurações, recentes)
+                prompt_parser, timeline_engine, aligner, alignment_service
+models/         dataclasses: project, media, clip, track, timeline
+integrations/   ffmpeg e whisper (reais); capcut, llm (pontos de extensão)
+database/       SQLite (configurações e projetos recentes)
 tests/          pytest
 ```
 
-A timeline é uma estrutura de dados independente da interface (`models/timeline.py`); o widget só
-desenha e chama os métodos do modelo.
-
-## Atalhos
-
-`Ctrl+N` novo · `Ctrl+O` abrir · `Ctrl+S` salvar · `Ctrl+Shift+S` salvar como · `F2` renomear ·
-Timeline: `Delete` remove · `Ctrl+clique` multisseleção · `Ctrl+A` seleciona tudo · `Ctrl+roda` zoom ·
-`←/→` ajuste fino (0,1 s; `Shift` = 1 s) · `Esc` cancela arraste.
+Testes: `.venv\Scripts\python -m pytest`. Os que dependem de Whisper/voz do Windows são pulados se faltar o
+modelo. Os dados ficam em `%APPDATA%\FramePilotAI\framepilot.db` (ou em `FRAMEPILOT_HOME`) e cada projeto em
+`<pasta>\<nome>\project.json`.

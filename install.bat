@@ -10,7 +10,7 @@ if not exist .venv\Scripts\python.exe (
 call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt || (echo Falha ao instalar dependencias. & pause & exit /b 1)
+where ffprobe >nul 2>nul || winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements --silent
 echo.
-echo Instalacao concluida. Execute run.bat para abrir o FramePilot AI.
-echo (FFmpeg e opcional para abrir o app, mas necessario para duracao/miniaturas de video: winget install Gyan.FFmpeg)
+echo Instalacao concluida. Agora abra o Claude nesta pasta (digite: claude).
 pause
